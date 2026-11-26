@@ -2540,6 +2540,27 @@ app.post("/admin/pedidos/:ref", async (req, res) => {
   responderAdmin(res, paginaAdmin(req, aviso));
 });
 
+// Admin: see exactly what Syscom's invoice data says about one order (guía, delivery status)
+//   https://api.solutelecom.mx/admin/factura-cruda/7657347   (any part of the Syscom folio)
+app.get("/admin/factura-cruda/:folio", async (req, res) => {
+  if (!esAdmin(req)) return res.sendStatus(403);
+  const buscado = String(req.params.folio || "").replace(/[^0-9A-Za-z-]/g, "");
+  if (buscado.length < 5) return res.status(400).json({ error: "escribe al menos 5 caracteres del folio" });
+  try {
+    const d = await syscomGet(process.env.SYSCOM_FACTURAS_RUTA || "/facturas");
+    const lista = Array.isArray(d) ? d : d.facturas || d.data || [];
+    const f = lista.find((x) => JSON.stringify(x).includes(buscado));
+    res.json({
+      campos_respuesta: Array.isArray(d) ? "lista" : Object.keys(d || {}),
+      facturas_recibidas: lista.length,
+      campos_factura: f ? Object.keys(f) : null,
+      factura: f || null,
+    });
+  } catch (e) {
+    res.status(502).json({ error: e.message });
+  }
+});
+
 // Optional: look up the tracking number in Syscom by itself (SYSCOM_GUIAS_AUTO=si).
 // Off by default: check it against your first real orders before trusting it.
 // SYSCOM_FACTURAS_RUTA = the path of your "obtener facturas" request in Postman (default /facturas).
@@ -2557,7 +2578,7 @@ async function buscarGuiasSyscom() {
       if (!folio || (p.guia && p.guia.numero)) continue;
       const fac = facturas.find((x) => x.folio_pedido === folio);
       const envios = ((fac && fac.entrega && fac.entrega.proceso_entrega) || []).filter(
-        (e) => /^[A-Z0-9]{8,}$/.test(String(e.guias || "")) && !/terrestre|interno/i.test(e.fletera || "")
+        (e) => /^[A-Z0-9]{8,}$/.test(String(e.guias || "")) && !/interno/i.test(e.fletera || "")
       );
       if (!envios.length) continue;
       const e = envios[envios.length - 1];
