@@ -2561,37 +2561,141 @@ app.get("/admin/factura-cruda/:folio", async (req, res) => {
   }
 });
 
-// Optional: look up the tracking number in Syscom by itself (SYSCOM_GUIAS_AUTO=si).
-// Off by default: check it against your first real orders before trusting it.
-// SYSCOM_FACTURAS_RUTA = the path of your "obtener facturas" request in Postman (default /facturas).
+// =========================================================
+// Automatic shipping updates
+// 1) Every hour, Syscom's invoices (/facturas) give the guía as soon as Syscom ships:
+//    it is saved on the order and the customer is emailed. On by default (SYSCOM_GUIAS_AUTO=no turns it off).
+//    Syscom's real format (checked Nov 26, 2026):
+//    entrega.proceso_entrega: [{ guias: "385094807475", fletera: "FEDEX TERRESTRE", estado: "Enviado", fecha }]
+// 2) Delivered: if Syscom's "estado" ever says "Entregado", the order is marked delivered.
+// 3) FedEx guías: with FEDEX_API_KEY + FEDEX_SECRET (free, developer.fedex.com, Track API),
+//    the server asks FedEx every 2 hours and marks the order delivered when FedEx does.
+// =========================================================
+function pedidosEnCurso() {
+  const lista = [];
+  for (const f of fs.readdirSync(CARPETA_PEDIDOS)) {
+    if (!/^web-\d+\.json$/.test(f)) continue;
+    const enc = leerPedido(f.replace(/\.json$/, ""));
+    if (!enc) continue;
+    const p = enc.pedido;
+    if (p.entregado || !String(p.estado || "").startsWith("pagado")) continue;
+    lista.push(enc);
+  }
+  return lista;
+}
+
+function marcarEntregado(enc, fecha, fuente, detalle) {
+  const p = enc.pedido;
+  if (p.entregado) return;
+  const t = Date.parse(fecha);
+  p.entregado = isNaN(t) ? new Date().toISOString() : new Date(t).toISOString();
+  p.entrega_confirmada = { fuente, detalle: detalle || "", revisado: new Date().toISOString() };
+  guardarPedido(enc.archivo, p);
+  console.log(`Entregado (${fuente}): ${p.referencia}${detalle ? " · " + detalle : ""}`);
+}
+
+async function facturasSyscom() {
+  const ruta = process.env.SYSCOM_FACTURAS_RUTA || "/facturas";
+  const d = await syscomGet(ruta);
+  let lista = d.facturas || [];
+  // newest invoices come first; one more page covers a busy week
+  if (Number(d.paginas) > 1) {
+    try {
+      const d2 = await syscomGet(ruta + (ruta.includes("?") ? "&" : "?") + "pagina=2");
+      lista = lista.concat(d2.facturas || []);
+    } catch (e) { /* page 1 is enough */ }
+  }
+  return lista;
+}
+
 async function buscarGuiasSyscom() {
-  if (process.env.SYSCOM_GUIAS_AUTO !== "si" || !SYSCOM_TOKEN) return;
+  if (process.env.SYSCOM_GUIAS_AUTO === "no" || !SYSCOM_TOKEN) return;
+  const enCurso = pedidosEnCurso().filter((e) => e.pedido.syscom && e.pedido.syscom.folio_pedido);
+  if (!enCurso.length) return;
   try {
-    const d = await syscomGet(process.env.SYSCOM_FACTURAS_RUTA || "/facturas");
-    const facturas = d.facturas || [];
-    for (const f of fs.readdirSync(CARPETA_PEDIDOS)) {
-      if (!/^web-\d+\.json$/.test(f)) continue;
-      const enc = leerPedido(f.replace(/\.json$/, ""));
-      if (!enc) continue;
+    const facturas = await facturasSyscom();
+    for (const enc of enCurso) {
       const p = enc.pedido;
-      const folio = p.syscom && p.syscom.folio_pedido;
-      if (!folio || (p.guia && p.guia.numero)) continue;
-      const fac = facturas.find((x) => x.folio_pedido === folio);
+      const fac = facturas.find((x) => x.folio_pedido === p.syscom.folio_pedido);
       const envios = ((fac && fac.entrega && fac.entrega.proceso_entrega) || []).filter(
-        (e) => /^[A-Z0-9]{8,}$/.test(String(e.guias || "")) && !/interno/i.test(e.fletera || "")
+        (e) => /^[A-Z0-9]{8,}$/.test(String(e.guias || "").trim()) && !/interno/i.test(e.fletera || "")
       );
       if (!envios.length) continue;
       const e = envios[envios.length - 1];
-      p.guia = { numero: e.guias, fletera: e.fletera, url: urlRastreo(e.fletera, e.guias), fecha: new Date().toISOString(), auto: true };
-      guardarPedido(enc.archivo, p);
-      await correoEnvio(p);
-      console.log(`Guía encontrada para ${p.referencia}: ${e.fletera} ${e.guias}`);
+      if (!(p.guia && p.guia.numero)) {
+        const numero = String(e.guias).trim();
+        p.guia = { numero, fletera: e.fletera, url: urlRastreo(e.fletera, numero), fecha: new Date().toISOString(), auto: true };
+        if (!p.syscom_pagado) p.syscom_pagado = p.guia.fecha; // Syscom only ships paid orders
+        guardarPedido(enc.archivo, p);
+        p.correo_envio = (await correoEnvio(p)) ? new Date().toISOString() : null;
+        guardarPedido(enc.archivo, p);
+        console.log(`Guía encontrada para ${p.referencia}: ${e.fletera} ${numero}`);
+      }
+      // delivered: Syscom writes it in "estado" or "mensaje" of a delivery step ("Entregado")
+      const pasos = (fac.entrega && fac.entrega.proceso_entrega) || [];
+      const ent = pasos.find((x) => /\bentregad[oa]\b/i.test(`${x.estado || ""} ${x.mensaje || ""}`) && !/\bno entregad/i.test(`${x.estado || ""} ${x.mensaje || ""}`));
+      if (ent) marcarEntregado(enc, ent.fecha, "Syscom", ent.estado || ent.mensaje);
     }
   } catch (e) {
     console.error("Guías Syscom:", e.message);
   }
 }
-setInterval(buscarGuiasSyscom, 60 * 60 * 1000);
+setTimeout(buscarGuiasSyscom, 2 * 60 * 1000).unref();
+setInterval(buscarGuiasSyscom, 60 * 60 * 1000).unref();
+
+// ----- FedEx Track API (optional) -----
+const FEDEX_API = process.env.FEDEX_API_URL || "https://apis.fedex.com";
+let tokenFedex = { valor: "", vence: 0 };
+async function fedexToken() {
+  if (tokenFedex.valor && Date.now() < tokenFedex.vence) return tokenFedex.valor;
+  const r = await fetch(FEDEX_API + "/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: process.env.FEDEX_API_KEY, client_secret: process.env.FEDEX_SECRET }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error("FedEx no dio acceso (revisa FEDEX_API_KEY y FEDEX_SECRET): " + r.status);
+  tokenFedex = { valor: d.access_token, vence: Date.now() + Math.max(60, Number(d.expires_in || 3600) - 120) * 1000 };
+  return tokenFedex.valor;
+}
+
+async function revisarEntregasFedex() {
+  if (!process.env.FEDEX_API_KEY || !process.env.FEDEX_SECRET) return;
+  const lista = pedidosEnCurso().filter((e) => e.pedido.guia && /fedex/i.test(e.pedido.guia.fletera || "") && e.pedido.guia.numero);
+  if (!lista.length) return;
+  try {
+    const token = await fedexToken();
+    for (let i = 0; i < lista.length; i += 30) {
+      const grupo = lista.slice(i, i + 30);
+      const r = await fetch(FEDEX_API + "/track/v1/trackingnumbers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, "X-locale": "es_MX" },
+        body: JSON.stringify({ includeDetailedScans: false, trackingInfo: grupo.map((e) => ({ trackingNumberInfo: { trackingNumber: e.pedido.guia.numero } })) }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error("FedEx respondió " + r.status);
+      for (const c of (d.output && d.output.completeTrackResults) || []) {
+        const res = (c.trackResults || [])[0] || {};
+        const enc = grupo.find((e) => e.pedido.guia.numero === c.trackingNumber);
+        if (!enc) continue;
+        const st = res.latestStatusDetail || {};
+        enc.pedido.guia.estado_paqueteria = { codigo: st.code || "", texto: st.description || st.statusByLocale || "", revisado: new Date().toISOString() };
+        guardarPedido(enc.archivo, enc.pedido);
+        if (st.code === "DL") {
+          const f = (res.dateAndTimes || []).find((x) => x.type === "ACTUAL_DELIVERY");
+          const quien = res.deliveryDetails && res.deliveryDetails.receivedByName;
+          marcarEntregado(enc, f && f.dateTime, "FedEx", quien ? "Recibió: " + quien : "");
+        }
+      }
+    }
+  } catch (e) {
+    console.error("Rastreo FedEx:", e.message);
+  }
+}
+setTimeout(revisarEntregasFedex, 3 * 60 * 1000).unref();
+setInterval(revisarEntregasFedex, 2 * 60 * 60 * 1000).unref();
 
 // Always answer with JSON, and print the real error in this window
 // Quick check that the server is up: https://api.solutelecom.mx/salud
