@@ -4546,16 +4546,68 @@ function pintarVistos() {
 })();
 
 // =========================================================
-// Seasonal themes (Navidad, Día de Muertos, Fiestas Patrias, ...) — dates in promos.js "temas"
-// Preview any theme: ?tema=navidad (muertos, patrias, amor, madres, escolar)
+// Light / dark mode — the visitor chooses with the sun/moon button; the choice is remembered.
+// (index.html sets data-modo before the page paints, so there is no flash.)
+// Preview: ?modo=claro or ?modo=oscuro
+// =========================================================
+(function modoClaroOscuro() {
+  const CLAVE = "solutelecom_modo";
+  const html = document.documentElement;
+  const actual = () => (html.getAttribute("data-modo") === "claro" ? "claro" : "oscuro");
+  const SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+  const LUNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+  const botones = [];
+  function pintar() {
+    const claro = actual() === "claro";
+    botones.forEach((b) => {
+      b.innerHTML = claro ? LUNA : SOL;
+      b.setAttribute("aria-label", claro ? "Cambiar a modo oscuro" : "Cambiar a modo claro");
+      b.title = claro ? "Modo oscuro" : "Modo claro";
+      b.setAttribute("aria-pressed", claro ? "true" : "false");
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", claro ? "#f5f6f8" : "#0c0c0e");
+  }
+  function cambiar() {
+    const nuevo = actual() === "claro" ? "oscuro" : "claro";
+    html.classList.add("modo-cambiando");
+    html.setAttribute("data-modo", nuevo);
+    try { localStorage.setItem(CLAVE, nuevo); } catch (e) { /* storage off */ }
+    pintar();
+    setTimeout(() => html.classList.remove("modo-cambiando"), 400);
+  }
+  // the button sits in the header, next to the account icon (desktop and phone)
+  const acciones = document.querySelector("body > header .nav-actions");
+  if (!acciones) return;
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "modo-btn";
+  const cuenta = acciones.querySelector("#loginBtn");
+  cuenta ? acciones.insertBefore(boton, cuenta) : acciones.prepend(boton);
+  boton.addEventListener("click", cambiar);
+  botones.push(boton);
+  pintar();
+})();
+
+// =========================================================
+// Seasonal themes (Navidad, Halloween, Día de Muertos, Fiestas Patrias, ...) — dates in promos.js "temas"
+//  - decorated strip under the menu + greeting bar
+//  - a hat (or crown...) on the logo, or a whole holiday logo ("logo": "photos/logo-navidad.png" in promos.js)
+//  - a short opening animation once per visit (Santa's sleigh, a pumpkin with bats, a calavera)
+//  - falling snow / leaves / petals, and a holiday background in the hero and in the photo section
+// Preview any theme: ?tema=navidad (halloween, muertos, patrias, amor, madres, escolar)
 // =========================================================
 (function temaTemporada() {
   const temas = (window.PROMOS && window.PROMOS.temas) || [];
-  const VALIDOS = ["navidad", "muertos", "patrias", "amor", "madres", "escolar"];
+  const VALIDOS = ["navidad", "halloween", "muertos", "patrias", "amor", "madres", "escolar"];
   let elegido = null;
+  let vistaPrevia = false;
   try {
     const q = new URLSearchParams(location.search).get("tema");
-    if (q && VALIDOS.includes(q)) elegido = temas.find((t) => t.tema === q) || { tema: q, saludo: "" };
+    if (q && VALIDOS.includes(q)) {
+      elegido = temas.find((t) => t.tema === q) || { tema: q, saludo: "" };
+      vistaPrevia = true;
+    }
   } catch (e) { /* old browser */ }
   if (!elegido) {
     // today's month-day in Mexico City (UTC-6)
@@ -4570,6 +4622,7 @@ function pintarVistos() {
   if (!elegido) return;
   const tema = elegido.tema;
   document.body.classList.add("tema-" + tema);
+  const quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const header = document.querySelector("body > header");
   if (header) {
@@ -4595,20 +4648,100 @@ function pintarVistos() {
     }
   }
 
-  // falling snow (Navidad) or marigold petals (Día de Muertos); off for people who prefer less motion
-  const particulas = { navidad: ["❄", "❅", "❆"], muertos: ["🌼", "✿"] }[tema];
-  const quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ----- the logo: a holiday logo file if promos.js names one, otherwise a hat on the "ST" circle -----
+  const GORROS = {
+    navidad:
+      '<svg viewBox="0 0 64 50"><path d="M8 40C11 22 22 9 37 7c11-1 18 6 20 15l-6 3c-2-6-6-9-11-8 3 9 7 16 13 23z" fill="#d6262c"/><path d="M37 7c11-1 18 6 20 15l-6 3c-2-6-6-9-11-8z" fill="#b51d23"/><rect x="3" y="36" width="52" height="12" rx="6" fill="#fff"/><circle cx="56" cy="25" r="7" fill="#fff"/></svg>',
+    halloween:
+      '<svg viewBox="0 0 64 56"><path d="M18 41 34 3c5 1 10 6 14 13l-8 1 4 24z" fill="#5b2f86" stroke="#c9a6ff" stroke-width="1.2"/><ellipse cx="31" cy="44" rx="29" ry="8" fill="#5b2f86" stroke="#c9a6ff" stroke-width="1.2"/><rect x="18" y="34" width="26" height="6" fill="#ff7a00"/><rect x="28" y="34" width="6" height="6" fill="#ffd23f"/></svg>',
+    muertos:
+      '<svg viewBox="0 0 72 30"><g fill="#ff8c00"><circle cx="10" cy="18" r="8"/><circle cx="26" cy="12" r="9"/><circle cx="44" cy="12" r="9"/><circle cx="61" cy="18" r="8"/></g><g fill="#ffb627"><circle cx="10" cy="18" r="4"/><circle cx="26" cy="12" r="4.5"/><circle cx="44" cy="12" r="4.5"/><circle cx="61" cy="18" r="4"/></g><g fill="#e8418c"><circle cx="35" cy="22" r="5"/></g></svg>',
+    patrias:
+      '<svg viewBox="0 0 72 40"><ellipse cx="36" cy="32" rx="34" ry="7" fill="#7a4b1d"/><path d="M22 31c0-12 6-24 14-24s14 12 14 24z" fill="#a8692c"/><path d="M22 27h28v4H22z" fill="#006847"/><path d="M22 27h9.3v4H22z" fill="#006847"/><path d="M31.3 27h9.4v4h-9.4z" fill="#fff"/><path d="M40.7 27H50v4h-9.3z" fill="#ce1126"/></svg>',
+    amor:
+      '<svg viewBox="0 0 48 44"><path d="M24 42S2 28 2 14C2 7 7 2 13.5 2 18 2 22 5 24 9c2-4 6-7 10.5-7C41 2 46 7 46 14c0 14-22 28-22 28z" fill="#ff4d7d" stroke="#fff" stroke-width="2"/></svg>',
+    madres:
+      '<svg viewBox="0 0 48 40"><g fill="#ff8fb1"><circle cx="24" cy="10" r="8"/><circle cx="13" cy="19" r="8"/><circle cx="35" cy="19" r="8"/><circle cx="17" cy="30" r="8"/><circle cx="31" cy="30" r="8"/></g><circle cx="24" cy="21" r="6" fill="#ffd23f"/></svg>',
+    escolar:
+      '<svg viewBox="0 0 64 44"><path d="M2 16 32 4l30 12-30 12z" fill="#1d2540"/><path d="M14 22v10c0 4 8 8 18 8s18-4 18-8V22l-18 7z" fill="#2b3456"/><path d="M56 18v14" stroke="#ffd23f" stroke-width="2.5"/><circle cx="56" cy="34" r="3" fill="#ffd23f"/></svg>',
+  };
+  if (elegido.logo) {
+    document.querySelectorAll("img.brand-logo").forEach((img) => {
+      const original = img.getAttribute("src");
+      img.onerror = () => { img.onerror = null; img.src = original; }; // missing file -> normal logo
+      img.src = elegido.logo;
+    });
+  } else if (GORROS[tema]) {
+    document.querySelectorAll("a.brand").forEach((a) => {
+      if (a.querySelector(".logo-gorro")) return;
+      const g = document.createElement("span");
+      g.className = "logo-gorro logo-gorro-" + tema;
+      g.setAttribute("aria-hidden", "true");
+      g.innerHTML = GORROS[tema];
+      a.appendChild(g);
+    });
+  }
+
+  // ----- holiday background in the hero and in the photo section -----
+  const escena = document.querySelector("#hero .hero-scene");
+  if (escena) {
+    const fondo = document.createElement("div");
+    fondo.className = "tema-fondo tema-fondo-" + tema;
+    fondo.setAttribute("aria-hidden", "true");
+    escena.appendChild(fondo);
+  }
+  const fotos = document.getElementById("proyectos");
+  if (fotos) fotos.classList.add("tema-fotos");
+
+  // ----- falling snow (Navidad), leaves (Halloween), petals (Día de Muertos) -----
+  const particulas = { navidad: ["❄", "❅", "❆"], halloween: ["🍂", "🍁", "🍂", "🍁", "🦇"], muertos: ["🌼", "✿"] }[tema];
   if (particulas && !quieto) {
     const capa = document.createElement("div");
-    capa.className = "tema-caen";
+    capa.className = "tema-caen tema-caen-" + tema;
     capa.setAttribute("aria-hidden", "true");
     const n = window.innerWidth < 700 ? 14 : 28;
     let html = "";
     for (let i = 0; i < n; i++) {
-      const dur = 9 + Math.random() * 10;
-      html += `<span style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(10 + Math.random() * 12).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s,0s;opacity:${(0.35 + Math.random() * 0.45).toFixed(2)}">${particulas[i % particulas.length]}</span>`;
+      const dur = (tema === "halloween" ? 11 : 9) + Math.random() * 10;
+      html += `<span style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(tema === "halloween" ? 14 : 10) + Math.round(Math.random() * 12)}px;animation-duration:${dur.toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s,0s;opacity:${(0.35 + Math.random() * 0.45).toFixed(2)}">${particulas[i % particulas.length]}</span>`;
     }
     capa.innerHTML = html;
     document.body.appendChild(capa);
+  }
+
+  // ----- Christmas: Santa stays in the hero (home page), floating near the moon -----
+  const heroSanta = tema === "navidad" && document.getElementById("hero");
+  if (heroSanta && !heroSanta.querySelector(".santa-flota")) {
+    const santa = document.createElement("button");
+    santa.type = "button";
+    santa.className = "santa-flota";
+    santa.setAttribute("aria-label", "Santa Claus te saluda");
+    santa.innerHTML = '<span class="sf-cuerpo"><span class="sf-renos" aria-hidden="true">🦌🦌</span><span class="sf-trineo" aria-hidden="true"><i>🎅</i>🛷</span></span><span class="sf-globo">¡Jo, jo, jo! Felices fiestas 🎄</span>';
+    let t;
+    santa.addEventListener("click", () => {
+      santa.classList.add("hablando");
+      clearTimeout(t);
+      t = setTimeout(() => santa.classList.remove("hablando"), 2600);
+    });
+    heroSanta.appendChild(santa);
+  }
+
+  // ----- opening animation, once per visit (always in a ?tema= preview) -----
+  const INTROS = {
+    navidad: `<div class="ti-trineo"><span class="ti-renos">🦌🦌</span><span class="ti-santa"><i>🎅</i>🛷</span><span class="ti-jojo">¡Jo, jo, jo!</span></div>`,
+    halloween: `<div class="ti-calabaza">🎃</div><span class="ti-bat b1">🦇</span><span class="ti-bat b2">🦇</span><span class="ti-bat b3">🦇</span><span class="ti-bat b4">🦇</span>`,
+    muertos: `<div class="ti-calavera">💀</div><span class="ti-flor f1">🌼</span><span class="ti-flor f2">🌼</span><span class="ti-flor f3">🌼</span><span class="ti-flor f4">🌼</span>`,
+  };
+  const claveIntro = "solutelecom_intro_" + tema;
+  let yaVisto = false;
+  try { yaVisto = sessionStorage.getItem(claveIntro) === "1"; } catch (e) { /* storage off */ }
+  if (INTROS[tema] && !quieto && (vistaPrevia || !yaVisto)) {
+    try { sessionStorage.setItem(claveIntro, "1"); } catch (e) { /* storage off */ }
+    const intro = document.createElement("div");
+    intro.className = "tema-intro tema-intro-" + tema;
+    intro.setAttribute("aria-hidden", "true");
+    intro.innerHTML = INTROS[tema];
+    document.body.appendChild(intro);
+    setTimeout(() => intro.remove(), tema === "navidad" ? 5200 : 3200);
   }
 })();

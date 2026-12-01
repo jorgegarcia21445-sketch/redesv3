@@ -24,9 +24,12 @@
 //
 // THEMES ("temas"): the look of the site changes by itself on these dates, every year.
 //   desde / hasta : "MM-DD" (month-day). They can cross the new year ("12-01" to "01-06").
-//   tema          : navidad, muertos, patrias, amor, madres, escolar  (decorations already built)
+//   tema          : navidad, halloween, muertos, patrias, amor, madres, escolar  (decorations already built)
+//   logo          : optional, a holiday version of the logo, e.g. "photos/logo-navidad.png".
+//                   Without it, a hat (or flower crown, sombrero...) is drawn on the "ST" circle.
 //   saludo        : short greeting shown in a thin bar at the top (when there is no sale banner)
-//   To preview any theme today: solutelecom.mx/?tema=navidad  (or muertos, patrias, amor, madres, escolar)
+//   To preview any theme today: solutelecom.mx/?tema=navidad  (or halloween, muertos, patrias, amor, madres, escolar)
+//   Add &modo=claro to see it in light mode.
 //   To turn themes off: "temas": []
 // =====================================================================
 window.PROMOS = {
@@ -199,9 +202,16 @@ window.PROMOS = {
       "saludo": "🇲🇽 ¡Viva México! Felices fiestas patrias"
     },
     {
+      "nombre": "Halloween",
+      "tema": "halloween",
+      "desde": "10-15",
+      "hasta": "10-30",
+      "saludo": "🎃 ¡Feliz Halloween! Sin sustos en tu instalación"
+    },
+    {
       "nombre": "Día de Muertos",
       "tema": "muertos",
-      "desde": "10-25",
+      "desde": "10-31",
       "hasta": "11-02",
       "saludo": "🌼 Celebramos el Día de Muertos"
     }

@@ -3786,3 +3786,419 @@ body.vista-producto #productoPage{ display:block; }
 @keyframes temaVaiven{ from{ margin-left:-14px; } to{ margin-left:14px; } }
 @media (prefers-reduced-motion: reduce){ .tema-caen{ display:none; } }
 @media (max-width:560px){ .tema-saludo{ font-size:12.5px; padding:6px 38px; } }
+
+
+/* =====================================================================
+   LIGHT / DARK MODE (the visitor picks it with the sun/moon button)
+   ===================================================================== */
+html[data-modo="claro"]{
+  --ink-950:#e9ebef; --ink-900:#f5f6f8; --ink-850:#eef0f3; --ink-800:#ffffff; --ink-700:#dcdfe5;
+  --white:#15161a; --paper:#2a2d34; --slate:#4f5460; --slate-dim:#6b707b;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --shadow-card:0 18px 40px -24px rgba(20,22,30,.35); --shadow-soft:0 10px 24px -16px rgba(20,22,30,.3);
+  color-scheme:light;
+}
+html[data-modo="oscuro"]{ color-scheme:dark; }
+/* the hero keeps its black-and-yellow look in both modes */
+html[data-modo="claro"] .hero3d{
+  --ink-950:#0c0c0e; --ink-900:#121215; --ink-850:#18181c; --ink-800:#1f1f25; --ink-700:#2c2c34;
+  --white:#ffffff; --paper:#eef0f4; --slate:#aeb1bb; --slate-dim:#80838e;
+  --line:rgba(255,255,255,.10); --line-soft:rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+html.modo-cambiando, html.modo-cambiando *{ transition:background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+
+.modo-btn{
+  flex:none; width:40px; height:40px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:transparent; border:1px solid var(--line); color:var(--white); padding:0; cursor:pointer;
+}
+.modo-btn:hover{ border-color:var(--yellow-500); color:var(--yellow-500); }
+.modo-btn svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+html[data-modo="claro"] .modo-btn svg{ fill:currentColor; stroke:none; }
+@media (max-width:560px){ .modo-btn{ width:36px; height:36px; } }
+
+/* small fixes the generator can't guess */
+html[data-modo="claro"] .wa-fab svg{ fill:#fff; }
+html[data-modo="claro"] .tema-caen-navidad span{ color:#8fb3d9; text-shadow:none; }
+/* client logos are drawn white for the dark page: draw them dark on the light page */
+html[data-modo="claro"] .client img{ filter:brightness(0); opacity:.62; }
+html[data-modo="claro"] .client img.logo-con-fondo{ filter:grayscale(1) contrast(1.4); mix-blend-mode:multiply; opacity:.75; }
+
+/* ===== LIGHT MODE (generated) ===== */
+:where(html[data-modo="claro"]) .tag:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .btn:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .btn-outline:where(:not(.hero3d *)){ border-color:rgba(0,0,0,0.42); }
+:where(html[data-modo="claro"]) .btn-outline:hover:where(:not(.hero3d *)){ background:rgba(0,0,0,0.072); }
+:where(html[data-modo="claro"]) body > header{ background:rgba(248,248,249,0.92); }
+:where(html[data-modo="claro"]) .nav-phone svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .nav-phone:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .about-stat strong:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .svc-icon svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .blueprint-grid:where(:not(.hero3d *)){ background-image:linear-gradient(rgba(0,0,0,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.045) 1px, transparent 1px); }
+:where(html[data-modo="claro"]) .proc-num:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) #cobertura:where(:not(.hero3d *))::before{ background-image:radial-gradient(rgba(0,0,0,0.081) 1px, transparent 1.5px); }
+:where(html[data-modo="claro"]) .coverage-stats strong:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .region:where(:not(.hero3d *)){ background:rgba(251,251,252,0.85); }
+:where(html[data-modo="claro"]) .record-grid h3:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .cta-band:where(:not(.hero3d *))::after{ background:linear-gradient(90deg, rgba(240,240,243,0.92) 0%, rgba(240,240,243,0.7) 45%, rgba(240,240,243,0.15) 85%, transparent 100%); }
+:where(html[data-modo="claro"]) .cta-content p:where(:not(.hero3d *)){ color:#3a3d47; }
+:where(html[data-modo="claro"]) .ci-icon svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .footer-col a:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .nav-login:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .modal::backdrop:where(:not(.hero3d *)){ background:rgba(238,238,238,0.75); }
+:where(html[data-modo="claro"]) .modal-close:where(:not(.hero3d *)){ background:rgba(238,238,238,0.65); }
+:where(html[data-modo="claro"]) .modal-close:hover:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .modal-kicker:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .login-msg:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .login-forgot:where(:not(.hero3d *)){ color:#0029b8; }
+:where(html[data-modo="claro"]) .login-switch:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) #lista-categorias li a:where(:not(.hero3d *)){ background:#f9f9f9; border:1px solid #dadadd; color:#1a1a1a; }
+:where(html[data-modo="claro"]) #lista-categorias li a:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .megamenu h4:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-btn:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .prod-btn:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-overlay:where(:not(.hero3d *)){ background:rgba(238,238,238,0.6); }
+:where(html[data-modo="claro"]) .prod-drawer:where(:not(.hero3d *)){ background:#f2f2f4; color:#1a1a1a; border-right:1px solid #dadadd; }
+:where(html[data-modo="claro"]) .prod-head:where(:not(.hero3d *)){ border-bottom:1px solid #dadadd; }
+:where(html[data-modo="claro"]) .prod-close:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .prod-close:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-cats:where(:not(.hero3d *)){ border-right:1px solid #dadadd; }
+:where(html[data-modo="claro"]) .prod-cats button:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .prod-cats button:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .prod-cats button.active:where(:not(.hero3d *)){ background:#f9f9f9; color:#997a00; }
+:where(html[data-modo="claro"]) .prod-back:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-grid h4 a:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-grid li a:where(:not(.hero3d *)){ color:#38383b; }
+:where(html[data-modo="claro"]) .prod-grid li a:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .prod-grid h4 a:hover:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-section:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-search:where(:not(.hero3d *)){ background:#f9f9f9; border:1px solid #dadadd; color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-info:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-card:where(:not(.hero3d *)){ background:#f9f9f9; border:1px solid #dadadd; }
+:where(html[data-modo="claro"]) .pc-brand:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-model:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-stock.ok:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .pc-stock.no:where(:not(.hero3d *)){ color:#b80c00; }
+:where(html[data-modo="claro"]) .prod-leaf h4 a:where(:not(.hero3d *)){ border:1px solid #dadadd; }
+:where(html[data-modo="claro"]) .prod-sub h3 a:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .prod-sub h3 a:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-crumbs:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-crumbs a:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-crumbs a:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-crumbs span:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-select:where(:not(.hero3d *)){ background:#f9f9f9; border:1px solid #dadadd; color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-price small:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-pager:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-pager button:where(:not(.hero3d *)){ background:#f9f9f9; border:1px solid #dadadd; color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-pager button:hover:not(:disabled):where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .prod-btn:where(:not(.hero3d *)){ border:1px solid #dadadd; background:#f7f7f7; }
+:where(html[data-modo="claro"]) .pc-add:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-quote-link:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-quote-link:hover:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .hs-item .hs-p:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .hs-all:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-nav button.active .sb-ico:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-count:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .sb-fly-head h3 a:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-fly-back:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-fly-close:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-fly .prod-grid h4 a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sb-overlay:where(:not(.hero3d *)){ background:rgba(238,238,238,0.45); }
+:where(html[data-modo="claro"]) .pc-badge:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .pc-price s:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-disp:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .disp-head svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .disp-close:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .disp-total strong:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .disp-n:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .billing-num:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .cf-hint:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pc-card:where(:not(.hero3d *)){ background:#fbfbfc; }
+:where(html[data-modo="claro"]) input:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) select:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) textarea:where(:not(.hero3d *)){ background:#f7f7f8; border:1px solid #d9d9dd; }
+:where(html[data-modo="claro"]) input:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) select:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) textarea:hover:where(:not(.hero3d *)){ border-color:#d9d9dd; }
+:where(html[data-modo="claro"]) .svc-card:where(:not(.hero3d *))::after{ color:#8a6400; }
+:where(html[data-modo="claro"]) .top-search:where(:not(.hero3d *)){ background:#f7f7f8; border:1px solid #d9d9dd; }
+:where(html[data-modo="claro"]) .nav-login:hover:where(:not(.hero3d *)){ background:rgba(0,0,0,0.036); }
+:where(html[data-modo="claro"]) body[data-user] .nav-avatar{ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .prod-btn[data-carrito]:not([data-carrito=""]):where(:not(.hero3d *))::after{ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .acct-av:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .acct-menu .acct-out:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .perfil-quitar:hover:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .perfil-msg:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .pc-suc-item:where(:not(.hero3d *)){ color:#363a42; }
+:where(html[data-modo="claro"]) .pc-suc-item b:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .pc-suc-mas:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .pc-suc-cargando:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .cuenta-nota a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .dir-pred:where(:not(.hero3d *)){ color:#8a6400 !important; }
+:where(html[data-modo="claro"]) .dir-acc button:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .dir-acc button[data-dir="borrar"]:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .cf-guardadas-nota:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .cf-guardadas-nota a:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-cotizar:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .qv-cant:where(:not(.hero3d *)){ border:1px solid #dadadd; background:#f5f5f6; }
+:where(html[data-modo="claro"]) .qv-cant button:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .qv-cant button:hover:where(:not(.hero3d *)){ background:#fdfdfd; }
+:where(html[data-modo="claro"]) .qv-trust li:where(:not(.hero3d *))::before{ color:#8a6400; }
+:where(html[data-modo="claro"]) .cl-velo:where(:not(.hero3d *)){ background:rgba(238,238,238,0.5); }
+:where(html[data-modo="claro"]) .cl-head strong:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .cl-cot:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .cp-cot:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .sk:where(:not(.hero3d *)){ background:linear-gradient(90deg, #fefefe 0%, #ffffff 40%, #fefefe 80%); }
+:where(html[data-modo="claro"]) .trust-row svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .cf-terms a:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .legal p:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .legal li:where(:not(.hero3d *)){ color:#3a3d47; }
+:where(html[data-modo="claro"]) .legal a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .legal mark.pendiente:where(:not(.hero3d *)){ color:#997000; }
+:where(html[data-modo="claro"]) .hs-cant:where(:not(.hero3d *)){ border:1px solid #dadadd; background:#f5f5f6; }
+:where(html[data-modo="claro"]) .hs-cant button:hover:where(:not(.hero3d *)){ background:#fdfdfd; }
+:where(html[data-modo="claro"]) .proc-num:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .proc-step:hover .proc-num:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .faq-item summary:where(:not(.hero3d *))::after{ color:#8a6400; }
+:where(html[data-modo="claro"]) .faq-item p a:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .faq-mas a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pc-filtros-btn:where(:not(.hero3d *)){ border:1px solid #dadadd; background:#f9f9f9; color:#1a1a1a; }
+:where(html[data-modo="claro"]) .pc-filtros-btn:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .pc-filtros-btn[aria-expanded="true"]:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-filtros-btn span:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .pc-filtros:where(:not(.hero3d *)){ border:1px solid #dadadd; background:#f7f7f7; }
+:where(html[data-modo="claro"]) .pc-f:where(:not(.hero3d *)){ color:#3a3d47; }
+:where(html[data-modo="claro"]) .pc-f-check input:where(:not(.hero3d *)){ accent-color:#997a00; }
+:where(html[data-modo="claro"]) .pc-f-limpiar:where(:not(.hero3d *)){ color:#997a00; }
+:where(html[data-modo="claro"]) .quisiste:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .hs-rec-head button:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .vistos-item:where(:not(.hero3d *)){ background:#fbfbfc; }
+@media (max-width:1100px){ :where(html[data-modo="claro"]) .bb:where(:not(.hero3d *)){ background:rgba(245,245,247,0.96); } }
+@media (max-width:1100px){ :where(html[data-modo="claro"]) .bb .on:where(:not(.hero3d *)){ color:#8a6400; } }
+@media (max-width:1100px){ :where(html[data-modo="claro"]) .bb-num:where(:not(.hero3d *)){ color:#0c0c0e; } }
+:where(html[data-modo="claro"]) .ped-pendiente:where(:not(.hero3d *)){ background:rgba(0,0,0,0.072); }
+:where(html[data-modo="claro"]) .ped-preparando:where(:not(.hero3d *)){ color:#8a6400 !important; }
+:where(html[data-modo="claro"]) .ped-enviado:where(:not(.hero3d *)){ color:#1d9b28 !important; }
+:where(html[data-modo="claro"]) .ped-revision:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .ped-cancelado:where(:not(.hero3d *)){ color:#b80e00 !important; }
+:where(html[data-modo="claro"]) .ped-guia:where(:not(.hero3d *)){ color:#363a42; }
+:where(html[data-modo="claro"]) .ped-guia a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .nav-links a.nav-tienda:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) #mfaEstado.mfa-on:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .mfa-alta code:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .mfa-qr .btn:where(:not(.hero3d *)){ border-color:#dbdbdb; }
+:where(html[data-modo="claro"]) .galeria-item > span:where(:not(.hero3d *)){ background:linear-gradient(0deg, rgba(238,238,238,0.85), transparent); }
+:where(html[data-modo="claro"]) .galeria-item small:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .foto-grande::backdrop:where(:not(.hero3d *)){ background:rgba(238,238,238,0.85); }
+:where(html[data-modo="claro"]) .fg-cerrar:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .fg-nav:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .fg-nav:hover:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .fg-cerrar:hover:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .caso-cliente:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .caso-cifras strong:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .testi-comillas:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .testi-ini:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .persona-ini:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .cert svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .hse-num:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .empleo-puestos li:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .mapa-mx:where(:not(.hero3d *)){ background:rgba(251,251,252,0.85); }
+:where(html[data-modo="claro"]) .mx-t rect:where(:not(.hero3d *)){ stroke:rgba(26,26,26,0.04); }
+:where(html[data-modo="claro"]) .mx-t.on text:where(:not(.hero3d *)){ fill:#1a1a1a; }
+:where(html[data-modo="claro"]) .mx-t.main rect:where(:not(.hero3d *)){ fill:#8a6400; }
+:where(html[data-modo="claro"]) .mx-t.on:hover rect:where(:not(.hero3d *)),
+:where(html[data-modo="claro"]) .mx-t.on:focus rect:where(:not(.hero3d *)){ fill:#8a6400; }
+:where(html[data-modo="claro"]) .cz-pasos li.activo:where(:not(.hero3d *))::before{ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .cz-pasos li.hecho:where(:not(.hero3d *))::before{ color:#8a6400; }
+:where(html[data-modo="claro"]) .cz-chip:hover span:where(:not(.hero3d *)){ border-color:#d9d9de; }
+:where(html[data-modo="claro"]) .cz-error:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .sello-pago svg:where(:not(.hero3d *)){ stroke:#1d9b28; }
+:where(html[data-modo="claro"]) .cp-llega:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .seg-llega:where(:not(.hero3d *)){ color:#229536; }
+:where(html[data-modo="claro"]) .seg li.hecho .seg-ico:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .seg li.actual .seg-ico:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .seg-guia a:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .ped-entregado:where(:not(.hero3d *)){ color:#1d9b28 !important; }
+:where(html[data-modo="claro"]) .rastreo-dlg::backdrop:where(:not(.hero3d *)){ background:rgba(238,238,238,0.72); }
+:where(html[data-modo="claro"]) .rastreo-cerrar:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .rastreo-cerrar:hover:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .rastreo-form input:where(:not(.hero3d *)){ color:#1a1a1a; }
+:where(html[data-modo="claro"]) .rastreo-msg:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .pago-ok:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .pago-pend:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pago-mal:where(:not(.hero3d *)){ color:#b80e00; }
+:where(html[data-modo="claro"]) .pc-llega:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .qv-pagina:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .cp-pasos li.activo span:where(:not(.hero3d *)){ color:#0c0c0e; }
+:where(html[data-modo="claro"]) .cp-pasos li.hecho span:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .cp-confianza svg:where(:not(.hero3d *)){ stroke:#1d9b28; }
+:where(html[data-modo="claro"]) .pp-migas a:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pp-volver:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pp-accion:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pp-docs svg:where(:not(.hero3d *)){ stroke:#8a6400; }
+:where(html[data-modo="claro"]) .pc-stock-btn:hover u:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .disp-resumen:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .disp-todas input:where(:not(.hero3d *)){ accent-color:#8a6400; }
+:where(html[data-modo="claro"]) .pp-exist-res:where(:not(.hero3d *)){ color:#1d9b28 !important; }
+:where(html[data-modo="claro"]) .suc-ok:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .suc-links button:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .suc-resumen:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .suc-fila:hover:where(:not(.hero3d *)){ background:rgba(0,0,0,0.027); }
+:where(html[data-modo="claro"]) .suc-tag:where(:not(.hero3d *)){ color:#0042b8; }
+:where(html[data-modo="claro"]) .suc-estrella:hover svg:where(:not(.hero3d *)){ fill:#8a6400; }
+:where(html[data-modo="claro"]) .suc-estrella.on svg:where(:not(.hero3d *)){ fill:#8a6400; }
+:where(html[data-modo="claro"]) .pp-bloque .suc-resumen:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .suc-cerrar:hover:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .suc-op.on > svg:where(:not(.hero3d *)){ fill:#8a6400; }
+:where(html[data-modo="claro"]) .pr-lista:where(:not(.hero3d *)){ color:#65656b; }
+:where(html[data-modo="claro"]) .pr-esp:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .pr-esp.pr-campana:where(:not(.hero3d *)){ color:#b80f00; }
+:where(html[data-modo="claro"]) .promo-reloj:where(:not(.hero3d *)){ background:rgba(238,238,238,0.25); }
+:where(html[data-modo="claro"]) .pcj-esp:where(:not(.hero3d *)){ color:#1d9b28; }
+:where(html[data-modo="claro"]) .pcj-campana:where(:not(.hero3d *)){ color:#b80f00; }
+:where(html[data-modo="claro"]) .pcj-ayuda summary:where(:not(.hero3d *)){ color:#8a6400; }
+:where(html[data-modo="claro"]) .pcj-ayuda a:where(:not(.hero3d *)){ color:#8a6400; }
+
+/* ===== end of generated light mode ===== */
+
+/* =====================================================================
+   HOLIDAYS: logo hat, opening animation, hero + photo backgrounds
+   ===================================================================== */
+a.brand{ position:relative; }
+.logo-gorro{ position:absolute; left:-4%; top:-44%; width:27%; pointer-events:none; transform:rotate(-14deg); transform-origin:60% 90%; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.logo-gorro svg{ display:block; width:100%; height:auto; }
+.logo-gorro-halloween{ top:-62%; left:-1%; width:26%; transform:rotate(-8deg); }
+.logo-gorro-muertos{ top:-22%; left:0; width:25%; transform:rotate(-4deg); }
+.logo-gorro-patrias{ top:-38%; left:-2%; width:27%; transform:rotate(-6deg); }
+.logo-gorro-amor, .logo-gorro-madres{ top:-26%; left:17%; width:10%; transform:rotate(12deg); }
+.logo-gorro-escolar{ top:-36%; left:0; width:24%; transform:rotate(-10deg); }
+.tema-halloween .brand-logo{ filter:drop-shadow(0 0 12px rgba(255,122,0,.55)); }
+.tema-muertos .brand-logo{ filter:drop-shadow(0 0 10px rgba(232,65,140,.4)); }
+@media (prefers-reduced-motion: no-preference){
+  .tema-navidad .logo-gorro{ animation:gorroBaila 3.2s ease-in-out infinite; }
+  .tema-halloween .logo-gorro{ animation:gorroBaila 4s ease-in-out infinite; }
+}
+@keyframes gorroBaila{ 0%,100%{ rotate:0deg; } 50%{ rotate:-5deg; } }
+
+/* hero background */
+.tema-fondo{ position:absolute; inset:0; pointer-events:none; z-index:0; }
+.hero-scene > .tema-fondo{ z-index:0; }
+.tema-fondo-navidad{
+  background:
+    radial-gradient(circle at 86% 14%, #fff8dc 0 30px, rgba(255,248,220,.22) 31px, transparent 90px),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27150%27%20viewBox%3D%270%200%20260%20150%27%3E%3Cg%20fill%3D%27%230f3d2a%27%3E%3Cpath%20d%3D%27M40%2030%2070%2090H54l26%2040H0l26-40H10z%27/%3E%3Cpath%20d%3D%27M150%2010l38%2070h-20l32%2052H70l32-52H82z%27/%3E%3Cpath%20d%3D%27M226%2050l24%2050h-14l20%2034h-62l20-34h-14z%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23f4f8ff%27%3E%3Cpath%20d%3D%27M40%2030l12%2024c-6-4-18-4-24%200z%27/%3E%3Cpath%20d%3D%27M150%2010l15%2028c-8-5-22-5-30%200z%27/%3E%3Cpath%20d%3D%27M226%2050l10%2020c-5-3-15-3-20%200z%27/%3E%3C/g%3E%3Crect%20y%3D%27134%27%20width%3D%27260%27%20height%3D%2716%27%20fill%3D%27%23f4f8ff%27/%3E%3C/svg%3E") right 4% bottom 0 / 300px auto no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27140%27%3E%3Cg%20fill%3D%27%23fff%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2718%27%20r%3D%271.2%27/%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%2742%27%20r%3D%270.9%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2712%27%20r%3D%271.4%27/%3E%3Ccircle%20cx%3D%27168%27%20cy%3D%2760%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%27204%27%20cy%3D%2726%27%20r%3D%270.8%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2796%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%27118%27%20r%3D%270.8%27/%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27100%27%20r%3D%271.2%27/%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%27128%27%20r%3D%270.9%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 140px repeat;
+  opacity:.85;
+}
+.tema-fondo-halloween{
+  background:
+    radial-gradient(circle at 84% 18%, #ffb347 0 46px, rgba(255,122,0,.35) 48px, transparent 140px),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27160%27%3E%3Cg%20fill%3D%27%23140a1e%27%3E%3Cpath%20d%3D%27M30%2040c6-6%2012-6%2016%200%202-3%204-3%206%200%204-6%2010-6%2016%200-6-1-9%203-11%207-2-2-4-2-6%200-2-4-6-2-6%202-2-4-5-8-15-9z%27/%3E%3Cpath%20d%3D%27M150%2090c5-5%2010-5%2013%200%202-2%203-2%205%200%203-5%208-5%2013%200-5-1-7%202-9%206-2-2-3-2-5%200-2-3-5-2-5%202-2-3-4-7-12-8z%27/%3E%3Cpath%20d%3D%27M190%2024c4-4%208-4%2010%200%201-2%202-2%204%200%202-4%206-4%2010%200-4-1-5%202-7%204-1-1-2-1-4%200-1-2-4-1-4%202-1-3-3-5-9-6z%27/%3E%3C/g%3E%3C/svg%3E") 70% 8% / 240px 160px repeat-x,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27260%27%20viewBox%3D%270%200%20300%20260%27%3E%3Cpath%20fill%3D%27%23140a1e%27%20d%3D%27M130%20260c6-40%208-80%202-120-20-10-40-30-52-56%2018%2018%2036%2030%2052%2034-4-20-14-40-30-58%2022%2014%2036%2034%2042%2056%204-26%2016-48%2036-62-14%2022-22%2044-24%2066%2014-8%2030-24%2040-44-6%2026-22%2046-40%2058%202%2042%208%2086%2018%20126z%27/%3E%3C/svg%3E") right 2% bottom 0 / 260px auto no-repeat,
+    linear-gradient(180deg, rgba(76,29,110,.55), transparent 70%);
+}
+.tema-fondo-muertos{
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%2740%27%3E%3Cpath%20d%3D%27M0%200h40v26l-10%208-10-8-10%208L0%2026z%27%20fill%3D%27%23ff7a00%27/%3E%3Cpath%20d%3D%27M40%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%23e8418c%27/%3E%3Cpath%20d%3D%27M80%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%239b4dca%27/%3E%3Cpath%20d%3D%27M120%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%232bb3a3%27/%3E%3Cg%20fill%3D%27%230c0c0e%27%20opacity%3D%27.35%27%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 40px repeat-x,
+    radial-gradient(circle at 82% 70%, rgba(255,140,0,.35), transparent 45%),
+    radial-gradient(circle at 60% 20%, rgba(232,65,140,.25), transparent 40%);
+}
+.tema-fondo-patrias{ background:radial-gradient(circle at 75% 20%, rgba(0,104,71,.35), transparent 40%), radial-gradient(circle at 92% 70%, rgba(206,17,38,.3), transparent 40%); }
+.tema-fondo-amor{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cpath%20d%3D%27M45%2064S28%2053%2028%2042c0-5%204-9%209-9%203.5%200%206.5%202%208%205%201.5-3%204.5-5%208-5%205%200%209%204%209%209%200%2011-17%2022-17%2022z%27%20fill%3D%27%23ff4d7d%27%20opacity%3D%27.16%27/%3E%3C/svg%3E") 0 0 / 90px 90px repeat; }
+.tema-fondo-madres{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20fill%3D%27%23ff8fb1%27%20opacity%3D%27.18%27%3E%3Ccircle%20cx%3D%2745%27%20cy%3D%2737%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2737%27%20cy%3D%2745%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2753%27%20cy%3D%2745%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2753%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2753%27%20r%3D%276%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 90px 90px repeat; }
+
+/* photo section (#proyectos) background */
+.tema-navidad .tema-fotos{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27120%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%239fc3e6%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.45%27%3E%3Cpath%20d%3D%27M30%2018v24M18%2030h24M21.5%2021.5l17%2017M38.5%2021.5l-17%2017%27/%3E%3Cpath%20d%3D%27M90%2074v18M81%2083h18M84%2077l12%2012M96%2077%2084%2089%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px repeat, linear-gradient(180deg, rgba(15,81,50,.18), rgba(214,38,44,.08)), var(--ink-900); }
+.tema-halloween .tema-fotos{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%20viewBox%3D%270%200%20220%20220%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23b9a4d6%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M0%200%20220%20220M0%200%20110%20220M0%200%20220%20110M0%200%200%20220M0%200%20220%200%27/%3E%3Cpath%20d%3D%27M0%2040q20-4%2028-28M0%2080q40-6%2056-56M0%20120q60-10%2084-84M0%20160q80-14%20112-112M0%20200q100-18%20140-140%27/%3E%3Cpath%20d%3D%27M40%200q-4%2020-28%2028M80%200q-6%2040-56%2056%27/%3E%3C/g%3E%3C/svg%3E") left top / 220px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%20viewBox%3D%270%200%20220%20220%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23b9a4d6%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%3E%3Cpath%20d%3D%27M0%200%20220%20220M0%200%20110%20220M0%200%20220%20110M0%200%200%20220M0%200%20220%200%27/%3E%3Cpath%20d%3D%27M0%2040q20-4%2028-28M0%2080q40-6%2056-56M0%20120q60-10%2084-84M0%20160q80-14%20112-112M0%20200q100-18%20140-140%27/%3E%3Cpath%20d%3D%27M40%200q-4%2020-28%2028M80%200q-6%2040-56%2056%27/%3E%3C/g%3E%3C/svg%3E") right top / 220px no-repeat, radial-gradient(circle at 50% 0, rgba(255,122,0,.16), transparent 60%), linear-gradient(180deg, rgba(76,29,110,.22), transparent 70%), var(--ink-900); }
+.tema-halloween .tema-fotos{ background-position:left top, right top, 0 0, 0 0, 0 0; }
+.tema-muertos .tema-fotos{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%2740%27%3E%3Cpath%20d%3D%27M0%200h40v26l-10%208-10-8-10%208L0%2026z%27%20fill%3D%27%23ff7a00%27/%3E%3Cpath%20d%3D%27M40%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%23e8418c%27/%3E%3Cpath%20d%3D%27M80%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%239b4dca%27/%3E%3Cpath%20d%3D%27M120%200h40v26l-10%208-10-8-10%208-10-8z%27%20fill%3D%27%232bb3a3%27/%3E%3Cg%20fill%3D%27%230c0c0e%27%20opacity%3D%27.35%27%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%2712%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 40px repeat-x, radial-gradient(circle at 80% 30%, rgba(255,140,0,.14), transparent 50%), var(--ink-900); padding-top:136px; }
+.tema-patrias .tema-fotos{ background:linear-gradient(90deg, rgba(0,104,71,.14), transparent 35%, transparent 65%, rgba(206,17,38,.14)), var(--ink-900); }
+.tema-amor .tema-fotos{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cpath%20d%3D%27M45%2064S28%2053%2028%2042c0-5%204-9%209-9%203.5%200%206.5%202%208%205%201.5-3%204.5-5%208-5%205%200%209%204%209%209%200%2011-17%2022-17%2022z%27%20fill%3D%27%23ff4d7d%27%20opacity%3D%27.16%27/%3E%3C/svg%3E") 0 0 / 90px 90px repeat, var(--ink-900); }
+.tema-madres .tema-fotos{ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20fill%3D%27%23ff8fb1%27%20opacity%3D%27.18%27%3E%3Ccircle%20cx%3D%2745%27%20cy%3D%2737%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2737%27%20cy%3D%2745%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2753%27%20cy%3D%2745%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2753%27%20r%3D%276%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2753%27%20r%3D%276%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 90px 90px repeat, var(--ink-900); }
+.tema-halloween .tema-fotos .galeria-item, .tema-navidad .tema-fotos .galeria-item{ box-shadow:0 0 0 1px var(--line), 0 16px 34px -20px rgba(0,0,0,.6); }
+
+/* falling leaves (Halloween) turn as they fall */
+.tema-caen-halloween span{ text-shadow:none; animation-name:temaCae, temaGira; }
+@keyframes temaGira{ from{ margin-left:-18px; rotate:-25deg; } to{ margin-left:18px; rotate:35deg; } }
+
+/* opening animation */
+.tema-intro{ position:fixed; inset:0; z-index:90; pointer-events:none; overflow:hidden; }
+.ti-trineo{ position:absolute; top:22%; left:100%; display:flex; align-items:center; gap:2px; font-size:46px; white-space:nowrap; animation:tiVuela 4.8s cubic-bezier(.35,.1,.4,1) forwards; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+.ti-renos{ letter-spacing:-6px; }
+.ti-santa{ position:relative; font-size:56px; display:inline-block; }
+.ti-santa i{ position:absolute; left:.32em; top:-.42em; font-style:normal; font-size:.72em; }
+.ti-jojo{ font:700 20px/1 'Space Grotesk', sans-serif; color:#fff; background:#d6262c; padding:8px 12px; border-radius:14px 14px 14px 2px; margin:-56px 0 0 8px; box-shadow:0 6px 14px -6px rgba(0,0,0,.5); }
+@keyframes tiVuela{
+  0%{ transform:translate(0, 0) rotate(-4deg); }
+  25%{ transform:translate(-40vw, -6vh) rotate(-2deg); }
+  50%{ transform:translate(-75vw, 4vh) rotate(3deg); }
+  75%{ transform:translate(-110vw, -4vh) rotate(-2deg); }
+  100%{ transform:translate(calc(-140vw - 300px), 0) rotate(-4deg); }
+}
+.ti-calabaza, .ti-calavera{ position:absolute; left:50%; top:50%; font-size:120px; line-height:1; transform:translate(-50%, -50%) scale(.2); opacity:0; animation:tiAparece 2.9s ease forwards; filter:drop-shadow(0 0 40px rgba(255,122,0,.8)); }
+.ti-calavera{ filter:drop-shadow(0 0 36px rgba(232,65,140,.7)); }
+@keyframes tiAparece{
+  0%{ opacity:0; transform:translate(-50%, -50%) scale(.2) rotate(-20deg); }
+  25%{ opacity:1; transform:translate(-50%, -50%) scale(1.15) rotate(6deg); }
+  40%{ transform:translate(-50%, -50%) scale(1) rotate(0); }
+  75%{ opacity:1; }
+  100%{ opacity:0; transform:translate(-50%, -50%) scale(.9); }
+}
+.ti-bat, .ti-flor{ position:absolute; left:50%; top:50%; font-size:38px; opacity:0; animation:tiSale 2.4s ease-out .5s forwards; }
+.ti-bat.b1, .ti-flor.f1{ --dx:-38vw; --dy:-30vh; }
+.ti-bat.b2, .ti-flor.f2{ --dx:36vw; --dy:-34vh; }
+.ti-bat.b3, .ti-flor.f3{ --dx:-30vw; --dy:26vh; }
+.ti-bat.b4, .ti-flor.f4{ --dx:40vw; --dy:22vh; }
+@keyframes tiSale{
+  0%{ opacity:0; transform:translate(-50%, -50%) scale(.4); }
+  15%{ opacity:1; }
+  100%{ opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3); }
+}
+@media (max-width:700px){
+  .tema-fondo-navidad{
+    background:
+      radial-gradient(circle at 90% 5%, #fff8dc 0 16px, rgba(255,248,220,.2) 17px, transparent 46px),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27150%27%20viewBox%3D%270%200%20260%20150%27%3E%3Cg%20fill%3D%27%230f3d2a%27%3E%3Cpath%20d%3D%27M40%2030%2070%2090H54l26%2040H0l26-40H10z%27/%3E%3Cpath%20d%3D%27M150%2010l38%2070h-20l32%2052H70l32-52H82z%27/%3E%3Cpath%20d%3D%27M226%2050l24%2050h-14l20%2034h-62l20-34h-14z%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23f4f8ff%27%3E%3Cpath%20d%3D%27M40%2030l12%2024c-6-4-18-4-24%200z%27/%3E%3Cpath%20d%3D%27M150%2010l15%2028c-8-5-22-5-30%200z%27/%3E%3Cpath%20d%3D%27M226%2050l10%2020c-5-3-15-3-20%200z%27/%3E%3C/g%3E%3Crect%20y%3D%27134%27%20width%3D%27260%27%20height%3D%2716%27%20fill%3D%27%23f4f8ff%27/%3E%3C/svg%3E") right -30px bottom 0 / 200px auto no-repeat,
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27140%27%3E%3Cg%20fill%3D%27%23fff%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2718%27%20r%3D%271.2%27/%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%2742%27%20r%3D%270.9%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2712%27%20r%3D%271.4%27/%3E%3Ccircle%20cx%3D%27168%27%20cy%3D%2760%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%27204%27%20cy%3D%2726%27%20r%3D%270.8%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2796%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%27118%27%20r%3D%270.8%27/%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27100%27%20r%3D%271.2%27/%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%27128%27%20r%3D%270.9%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 140px repeat;
+  }
+}
+@media (max-width:560px){
+  .ti-trineo{ font-size:34px; } .ti-santa{ font-size:38px; } .ti-jojo{ font-size:15px; margin-top:-44px; }
+  .ti-calabaza, .ti-calavera{ font-size:88px; }
+  .logo-gorro{ top:-42%; }
+}
+@media (prefers-reduced-motion: reduce){ .tema-intro{ display:none; } }
+
+/* Halloween colors for the strip and greeting */
+.tema-halloween .tema-tira{ height:10px; background:repeating-linear-gradient(90deg, #ff7a00 0 18px, #2b1840 18px 36px); }
+.tema-halloween .tema-saludo{ background:linear-gradient(90deg, #2b1840, #6d2a8c 50%, #ff7a00); }
+
+/* Christmas: Santa floats in the hero (home page) */
+.santa-flota{
+  position:absolute; z-index:3; top:9%; right:20%;
+  background:none; border:0; padding:0; cursor:pointer; font-size:40px; line-height:1;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));
+  opacity:0; animation:sfLlega 1.2s ease forwards; animation-delay:var(--sf-espera, 0s);
+}
+.sf-cuerpo{ display:flex; align-items:center; gap:2px; }
+.sf-renos{ letter-spacing:-6px; }
+.sf-trineo{ position:relative; font-size:46px; }
+.sf-trineo i{ position:absolute; left:.32em; top:-.42em; font-style:normal; font-size:.72em; }
+.sf-globo{
+  position:absolute; right:100%; top:-6px; margin-right:6px; white-space:nowrap;
+  font:700 14px/1 'Space Grotesk', sans-serif; color:#fff; background:#d6262c; padding:8px 12px;
+  border-radius:14px 14px 2px 14px; box-shadow:0 6px 14px -6px rgba(0,0,0,.5);
+  opacity:0; transform:translateY(6px) scale(.9); transition:opacity .25s ease, transform .25s ease; pointer-events:none;
+}
+.santa-flota:hover .sf-globo, .santa-flota.hablando .sf-globo, .santa-flota:focus-visible .sf-globo{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: no-preference){
+  .sf-cuerpo{ animation:sfFlota 3.6s ease-in-out infinite, sfVaiven 9s ease-in-out infinite; }
+}
+@keyframes sfLlega{ from{ opacity:0; transform:translateX(60px); } to{ opacity:1; transform:none; } }
+@keyframes sfFlota{ 0%,100%{ translate:0 0; rotate:-3deg; } 50%{ translate:0 -14px; rotate:2deg; } }
+@keyframes sfVaiven{ 0%,100%{ margin-right:0; } 50%{ margin-right:40px; } }
+/* after the flying intro, Santa arrives a moment later */
+body:has(.tema-intro-navidad) .santa-flota{ --sf-espera:4.6s; }
+@media (max-width:900px){ .santa-flota{ top:5%; right:22%; font-size:30px; } .sf-trineo{ font-size:34px; } }
+@media (max-width:560px){ .santa-flota{ top:3%; right:24%; font-size:24px; } .sf-trineo{ font-size:28px; } .sf-globo{ font-size:12px; } }
