@@ -1868,6 +1868,12 @@ app.get("/reintentar/:ref", async (req, res) => {
   if (!encontrado || !encontrado.pedido.mp_order_id) return res.status(404).json({ error: "Pedido no encontrado" });
   await procesarPagoAprobado(encontrado.pedido.mp_order_id);
   const despues = leerPedido(req.params.ref).pedido;
+  if (String(req.headers.accept || "").includes("text/html")) {
+    const fac = despues.factura;
+    const partes = [`${despues.referencia}: ${despues.estado}`];
+    if (fac && !fac.ok) partes.push(`Factura: ${fac.error}`);
+    return responderAdmin(res, paginaAdmin(req, partes.join(" · ")));
+  }
   res.json({ estado: despues.estado, syscom: despues.syscom && despues.syscom.error, factura: despues.factura && (despues.factura.error || despues.factura.folio) });
 });
 
@@ -1967,10 +1973,31 @@ async function correoConfirmacion(pedido) {
       `<p>Estado: <b>${escHtml(pedido.estado)}</b></p>
        ${costoSyscom(pedido) != null ? `<p style="font-size:15px;background:#fff7d6;border:1px solid #f5d36b;border-radius:8px;padding:12px 14px">Pagar a Syscom: <b>${pesos(costoSyscom(pedido))}</b> · folio <b>${escHtml((pedido.syscom && pedido.syscom.folio_pedido) || "PRUEBA")}</b></p>` : ""}
        ${tablaProductos(pedido)}<p>${escHtml(c.nombre)} · ${escHtml(c.email)} · ${escHtml(c.telefono)}<br>${dir}</p>
-       <p><a href="${API_URL}/admin/pedidos" style="color:#b47f00">Abrir la página de pedidos</a> (agrega ?clave=tu clave al final)</p>`
+       ${c.factura ? `<p>Factura: <b>${pedido.factura && pedido.factura.ok ? `emitida ${escHtml(pedido.factura.folio || "")}` : `NO emitida (${escHtml((pedido.factura && pedido.factura.error) || "")})`}</b> · RFC ${escHtml(c.rfc)}</p>` : ""}
+       <p><a href="${API_URL}/admin" style="color:#b47f00">Abrir la página de pedidos</a></p>`
     ),
   });
   return ok;
+}
+
+// "it arrived" email, sent once when an order is marked delivered (automatic or by hand)
+async function correoEntregado(pedido) {
+  const c = pedido.cliente || {};
+  const html = plantilla(
+    "¡Tu pedido llegó! ✅",
+    `<p style="font-size:15px;line-height:1.5">Hola ${escHtml((c.nombre || "").split(" ")[0])}, tu pedido <b>${escHtml(pedido.referencia)}</b> fue entregado. Gracias por comprar en SoluTelecom.</p>
+     ${tablaProductos(pedido)}
+     <p style="font-size:14px;line-height:1.5;margin-top:18px">¿Algo no llegó bien o necesitas ayuda con la instalación? Responde este correo o escríbenos por WhatsApp y te ayudamos.</p>
+     <p style="font-size:14px;line-height:1.5">Revisa nuestra <a href="${SITE}/garantias.html" style="color:#b47f00">política de garantías y devoluciones</a>.</p>`
+  );
+  return enviarCorreo({ para: c.email, asunto: `Tu pedido ${pedido.referencia} fue entregado · SoluTelecom`, html, responderA: CORREO_VENTAS });
+}
+async function avisarEntregado(archivo, pedido) {
+  if (pedido.correo_entregado) return;
+  if (await correoEntregado(pedido)) {
+    pedido.correo_entregado = new Date().toISOString();
+    guardarPedido(archivo, pedido);
+  }
 }
 
 async function correoEnvio(pedido) {
@@ -2341,6 +2368,27 @@ app.post("/admin", (req, res) => {
   ponerCookieAdmin(req, res, tokenAdmin(), 30 * 86400);
   irA(res, "/admin/pedidos");
 });
+// sends one test email to CORREO_VENTAS so you can check the SMTP settings
+app.get("/admin/probar-correo", async (req, res) => {
+  if (!esAdmin(req)) return irA(res, "/admin");
+  if (demasiadas(req, "probar-correo", 5)) return responderAdmin(res.status(429), paginaAdmin(req, "Espera un minuto antes de otra prueba."));
+  let aviso;
+  if (!transporte) aviso = "Correo apagado: faltan SMTP_HOST, SMTP_USER o SMTP_PASS en Hostinger.";
+  else {
+    try {
+      await transporte.sendMail({
+        from: REMITENTE,
+        to: CORREO_VENTAS,
+        subject: "Prueba de correo · SoluTelecom",
+        html: plantilla("El correo funciona ✅", `<p style="font-size:15px">Los avisos de pedidos y los correos a clientes salen desde <b>${escHtml(process.env.SMTP_USER)}</b>.</p>`),
+      });
+      aviso = `Correo de prueba enviado a ${CORREO_VENTAS}. Revisa la bandeja (y spam).`;
+    } catch (e) {
+      aviso = `El correo NO salió: ${e.message}`;
+    }
+  }
+  responderAdmin(res, paginaAdmin(req, aviso));
+});
 app.get("/admin/salir", (req, res) => {
   ponerCookieAdmin(req, res, "", 0);
   irA(res, "/admin");
@@ -2413,6 +2461,9 @@ function paginaAdmin(req, aviso) {
         </div>
         ${etapaAdmin(p) === "sin-pago" && p.mp_order_id ? `<p class="err">Todavía no se confirma el pago. Si el cliente ya pagó: <a href="/reintentar/${escHtml(p.referencia)}?clave=${clave}">Revisar pago con Mercado Pago</a></p>` : ""}
         ${p.syscom && p.syscom.error ? `<p class="err">Syscom: ${escHtml(p.syscom.error.mensaje || JSON.stringify(p.syscom.error))} · <a href="/reintentar/${escHtml(p.referencia)}?clave=${clave}">Reintentar pedido a Syscom</a></p>` : ""}
+        ${c.factura ? (p.factura && p.factura.ok
+          ? `<p>Factura <b>${escHtml(p.factura.folio || p.factura.id)}</b>${p.factura.prueba ? " (PRUEBA, sin validez)" : ""} · RFC ${escHtml(c.rfc)} · ${p.factura.correo_enviado ? "enviada al cliente" : "<span class=err>correo de factura NO enviado</span>"}</p>`
+          : String(p.estado).startsWith("pagado") ? `<p class="err">Factura NO emitida: ${escHtml((p.factura && p.factura.error) || "pendiente")} · RFC ${escHtml(c.rfc)} · <a href="/reintentar/${escHtml(p.referencia)}">Reintentar factura</a></p>` : "") : ""}
         ${p.guia && p.guia.numero ? `<p>Guía: <b>${escHtml(p.guia.fletera)} ${escHtml(p.guia.numero)}</b> ${p.guia.url ? `<a href="${escHtml(p.guia.url)}" target="_blank" rel="noopener">rastrear</a>` : ""} · ${p.correo_envio ? "correo enviado al cliente" : "<span class=err>correo NO enviado</span>"}</p>` : ""}
         <div class="acciones">
           ${etapa === "pagar" ? form("pagado_syscom", "", "✔ Ya le pagué a Syscom") : ""}
@@ -2469,7 +2520,7 @@ button{background:#f5b400;color:#111;border:0;border-radius:6px;padding:9px 14px
 .resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end;max-width:1100px;margin-bottom:18px;padding:18px;border-radius:10px;background:#2a2410;border:1px solid #6b5410}
 .resumen small{display:block;color:#c9b98a;font-size:12px}.resumen b{display:block;font-size:20px;color:#f5b400}.resumen b.chico{font-size:14px;color:#fff;word-break:break-word}.resumen .copiable{user-select:all}
 </style></head><body>
-<h1>Pedidos</h1><p class="sub">Syscom en modo ${SYSCOM_PRUEBA ? "<b>PRUEBA</b> (no compra nada)" : "<b>REAL</b>"} · <a href="/admin/salir">Salir</a></p>
+<h1>Pedidos</h1><p class="sub">Syscom en modo ${SYSCOM_PRUEBA ? "<b>PRUEBA</b> (no compra nada)" : "<b>REAL</b>"} · Correo ${transporte ? `<b>activo</b> (avisos a ${escHtml(CORREO_VENTAS)}) · <a href="/admin/probar-correo">Enviar correo de prueba</a>` : "<b>apagado</b> (faltan SMTP_HOST / SMTP_USER / SMTP_PASS)"} · Facturas ${FACTURAPI_KEY ? (FACTURAPI_KEY.startsWith("sk_test") ? "<b>modo PRUEBA</b>" : "<b>activas</b>") : "<b>apagadas</b> (falta FACTURAPI_KEY)"} · <a href="/admin/salir">Salir</a></p>
 ${aviso ? `<div class="aviso ${aviso.startsWith("Error") ? "mal" : ""}">${escHtml(aviso)}</div>` : ""}
 <nav>${ETAPAS.map(([k, t]) => `<a href="?clave=${clave}&ver=${k}" class="${k === ver ? "on" : ""}">${t}<i>${cuenta[k]}</i></a>`).join("")}</nav>
 ${resumen}
@@ -2492,7 +2543,12 @@ app.get("/admin/pedidos", (req, res) => {
     ponerCookieAdmin(req, res, tokenAdmin(), 30 * 86400);
     return irA(res, "/admin/pedidos" + (req.query.ver ? "?ver=" + encodeURIComponent(req.query.ver) : ""));
   }
-  responderAdmin(res, paginaAdmin(req));
+  responderAdmin(res, paginaAdmin(req, String(req.query.aviso || "").slice(0, 400)));
+});
+
+// opening an order's address directly (refresh, back button, reopened tab): go to the list
+app.get("/admin/pedidos/:ref", (req, res) => {
+  irA(res, "/admin/pedidos" + (req.query.ver ? "?ver=" + encodeURIComponent(req.query.ver) : ""));
 });
 
 app.post("/admin/pedidos/:ref", async (req, res) => {
@@ -2532,12 +2588,16 @@ app.post("/admin/pedidos/:ref", async (req, res) => {
       : `${pedido.referencia}: guía guardada. El correo NO se envió (revisa SMTP); el cliente sí la ve en su cuenta y en Rastrear pedido.`;
   } else if (accion === "entregado") {
     pedido.entregado = new Date().toISOString();
-    aviso = `${pedido.referencia}: marcado como entregado.`;
+    guardarPedido(archivo, pedido);
+    await avisarEntregado(archivo, pedido);
+    aviso = `${pedido.referencia}: marcado como entregado${pedido.correo_entregado ? ` y correo enviado a ${pedido.cliente.email}` : " (correo NO enviado: revisa SMTP)"}.`;
   } else {
     return responderAdmin(res, paginaAdmin(req, "Error: acción desconocida"));
   }
   guardarPedido(archivo, pedido);
-  responderAdmin(res, paginaAdmin(req, aviso));
+  // back to the list with a normal address, so refreshing never repeats the action
+  const ver = ETAPAS.some(([k]) => k === req.query.ver) ? req.query.ver : "pagar";
+  irA(res, `/admin/pedidos?ver=${ver}&aviso=${encodeURIComponent(aviso)}`);
 });
 
 // Admin: see exactly what Syscom's invoice data says about one order (guía, delivery status)
@@ -2592,6 +2652,7 @@ function marcarEntregado(enc, fecha, fuente, detalle) {
   p.entrega_confirmada = { fuente, detalle: detalle || "", revisado: new Date().toISOString() };
   guardarPedido(enc.archivo, p);
   console.log(`Entregado (${fuente}): ${p.referencia}${detalle ? " · " + detalle : ""}`);
+  avisarEntregado(enc.archivo, p).catch((e) => console.error("Correo de entregado:", e.message));
 }
 
 async function facturasSyscom() {
